@@ -6,7 +6,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -153,7 +155,7 @@ class Day4Test {
                                        .@@@@@@@@.
                                        @.@.@@@.@.
                                        
-                                       """.split("\n")).toList()
+                                       """.split("\n")).collect(Collectors.toCollection(ArrayList::new))
         ).when(sut).loadInput();
         assertEquals(13, sut.solveFirstPart());
     }
@@ -166,7 +168,7 @@ class Day4Test {
     @ParameterizedTest
     @MethodSource
     void walkGrid(String input, int expectedResult) {
-        var grid   = sut.createGrid(Arrays.stream(input.split("\n")).toList());
+        var grid   = sut.createGrid(Arrays.stream(input.split("\n")).collect(Collectors.toCollection(ArrayList::new)));
         var result = sut.walkGrid(grid, false);
         assertEquals(expectedResult, result);
     }

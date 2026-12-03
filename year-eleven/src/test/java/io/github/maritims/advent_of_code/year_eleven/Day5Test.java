@@ -3,7 +3,9 @@ package io.github.maritims.advent_of_code.year_eleven;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.doReturn;
@@ -31,7 +33,7 @@ class Day5Test {
                 11
                 17
                 32
-                """.split("\n")).toList()).when(sut).loadInput();
+                """.split("\n")).collect(Collectors.toCollection(ArrayList::new))).when(sut).loadInput();
         assertEquals(3, sut.solveFirstPart());
     }
 
@@ -46,7 +48,7 @@ class Day5Test {
                 3-5
                 10-14
                 16-20
-                12-18""".split("\n")).toList()).when(sut).loadInput();
+                12-18""".split("\n")).collect(Collectors.toCollection(ArrayList::new))).when(sut).loadInput();
         assertEquals(14, sut.solveSecondPart());
     }
 

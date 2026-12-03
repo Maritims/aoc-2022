@@ -14,6 +14,7 @@
         <module>common</module>
         <module>year-one</module>
         <module>year-eleven</module>
+        <module>year-twelve</module>
     </modules>
 
     <properties>

@@ -52,7 +52,7 @@ class Day12Test extends DayTest<Day12> {
 
     @Test
     void solveFirstPart() {
-        assertEquals(0, sut.solveFirstPart());
+        assertEquals(490, sut.solveFirstPart());
     }
 
     @Test
