@@ -160,8 +160,8 @@ public class StringUtils {
     }
 
     /**
-     * Increments the last character of the given string. If the last character is 'z', it wraps around
-     * to 'a' and continues incrementing the preceding portion of the string recursively.
+     * Increments the last character of the given string. If the last character is 'z', it wraps around to 'a' and
+     * continues incrementing the preceding portion of the string recursively.
      *
      * @param str the input string to increment; must not be null or empty
      *
@@ -183,5 +183,66 @@ public class StringUtils {
     public static boolean hasRepeatingSequenceOfDigits(String str, boolean greedy) {
         throwIfNullOrEmpty(str, "str");
         return greedy ? GREEDY_REPEATING_DIGITS_PATTERN.matcher(str).matches() : NON_GREEDY_REPEATING_DIGITS_PATTERN.matcher(str).matches();
+    }
+
+    /**
+     * Finds the distance from {@code fromIndex} to the next occurrence of {@code needle}, and wraps around if
+     * {@code wraparound} is true. The next occurrence must occur after the {@code fromIndex}, which means that if the
+     * only occurrence is at {@code fromIndex} we must first wrap around once before the occurrence at {@code fromIndex}
+     * is considered the next occurrence.
+     *
+     * @param haystack   the string to search, cannot be null or blank
+     * @param needle     the character to find within the {@code haystack}
+     * @param fromIndex  the index to search from, cannot be negative nor exceed the length of {@code haystack}
+     * @param wraparound indicates whether to wrap around or give up if the {@code needle} is not found within the
+     *                   {@code haystack} after a single pass starting from {@code fromIndex}
+     *
+     * @return the total distance from {@code fromIndex} to the next occurrence of {@code needle} within the
+     *         {@code haystack}
+     *
+     * @throws IllegalArgumentException if {@code haystack} is null or blank, or {@code fromIndex} is negative or
+     *                                  exceeds the length of the {@code haystack}
+     */
+    public static int findDistanceTo(String haystack, char needle, int fromIndex, boolean wraparound) {
+        if (haystack == null || haystack.isBlank()) {
+            throw new IllegalArgumentException("haystack cannot be null or blank");
+        }
+        if (fromIndex < 0) {
+            throw new IllegalArgumentException("fromIndex cannot be negative, but was " + fromIndex);
+        }
+        if (fromIndex >= haystack.length()) {
+            throw new IllegalArgumentException("fromIndex cannot exceed the length of haystack, but was " + fromIndex + " while the length of haystack was " + haystack.length());
+        }
+
+        var distance          = 0;
+        var hasWrappedAround  = false;
+        var hasNotFoundNeedle = true;
+
+        for (var i = fromIndex; i < haystack.length(); i++, distance++) {
+            var c = haystack.charAt(i);
+            if (c == needle) {
+                // An occurrence of needle at fromIndex is only considered the next occurrence of needle if wraparound is enabled, and we've wrapped around once.
+                if (i != fromIndex || (wraparound && hasWrappedAround)) {
+                    hasNotFoundNeedle = false;
+                    break;
+                }
+            }
+
+            // Wrap around if we're at the last position of the string and wraparound is enabled.
+            if (i == haystack.length() - 1 && wraparound) {
+                i                = -1;
+                hasWrappedAround = true;
+            }
+        }
+
+        if (hasNotFoundNeedle) {
+            var indexOfNeedle = haystack.indexOf(needle);
+            if (indexOfNeedle == -1) {
+                throw new IllegalStateException("No distance was travelled as the needle '" + needle + "' does not occur within the haystack '" + haystack + "' (quotes added)");
+            }
+            throw new IllegalStateException("No distance was travelled even though the needle '" + needle + "' occurs within the haystack '" + haystack + "' (quotes added) while using wraparound = " + wraparound);
+        }
+
+        return distance;
     }
 }

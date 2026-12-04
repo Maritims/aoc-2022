@@ -1,9 +1,11 @@
 package io.github.maritims.advent_of_code.common.util;
 
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.stream.Stream;
 
@@ -33,17 +35,17 @@ class StringUtilsTest {
         //noinspection UnnecessaryStringEscape
         return Stream.of(
                 Arguments.of("""
-                                     ""
-                                     """.trim(), ""),
+                        ""
+                        """.trim(), ""),
                 Arguments.of("""
-                                     "abc"
-                                     """.trim(), "abc"),
+                        "abc"
+                        """.trim(), "abc"),
                 Arguments.of("""
-                                     "aaa\\\"aaa"
-                                     """.trim(), "aaa\"aaa"),
+                        "aaa\\\"aaa"
+                        """.trim(), "aaa\"aaa"),
                 Arguments.of("""
-                                     \\x27
-                                     """.trim(), "'")
+                        \\x27
+                        """.trim(), "'")
         );
     }
 
@@ -101,6 +103,30 @@ class StringUtilsTest {
         );
     }
 
+    public static Stream<Arguments> findDistanceTo() {
+        return Stream.of(
+                Arguments.of("abcdeb", 'b', 2, true, 3),
+                Arguments.of("abcdeb", 'a', 2, true, 4),
+                Arguments.of("roygbv", 'o', 0, true, 1),
+                Arguments.of("roygbv", 'b', 1, true, 3),
+                Arguments.of("roygbv", 'b', 4, true, 6),
+                Arguments.of("roygbv", 'v', 0, true, 5),
+                Arguments.of("roygbv", 'v', 1, true, 4),
+                Arguments.of("roygbv", 'v', 2, true, 3),
+                Arguments.of("roygbv", 'v', 3, true, 2),
+                Arguments.of("roygbv", 'v', 4, true, 1),
+                Arguments.of("roygbv", 'v', 5, true, 6)
+        );
+    }
+
+    public static Stream<Arguments> provideNullOrEmptyOrBlankString() {
+        return Stream.of(
+                Arguments.of((String) null),
+                Arguments.of(""),
+                Arguments.of(" ")
+        );
+    }
+
     @ParameterizedTest
     @MethodSource
     void hasRepeatingLetterWithSingleDelimiter(String str, boolean expectedResult) {
@@ -153,5 +179,33 @@ class StringUtilsTest {
     @MethodSource
     void incrementString(String str, String expectedResult) {
         assertEquals(expectedResult, StringUtils.incrementString(str));
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideNullOrEmptyOrBlankString")
+    void findDistanceTo_throws_when_haystack_is_null_or_empty_or_blank_string(String haystack) {
+        assertThrows(IllegalArgumentException.class, () -> StringUtils.findDistanceTo(haystack, 'a', 0, false));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { -1, 10, 11 })
+    void findDistanceTo_throws_when_fromIndex_is_negative_or_exceeds_the_length_of_haystack(int fromIndex) {
+        assertThrows(IllegalArgumentException.class, () -> StringUtils.findDistanceTo("1234567890", '1', fromIndex, false));
+    }
+
+    @Test
+    void findDistanceTo_throws_when_needle_does_not_occur_within_haystack() {
+        assertThrows(IllegalStateException.class, () -> StringUtils.findDistanceTo("abc", 'd', 0, false));
+    }
+
+    @Test
+    void findDistanceTo_throws_when_needle_is_not_reachable() {
+        assertThrows(IllegalStateException.class, () -> StringUtils.findDistanceTo("abc", 'a', 1, false));
+    }
+
+    @ParameterizedTest
+    @MethodSource
+    void findDistanceTo(String str, char c, int fromIndex, boolean wraparound, int expectedResult) {
+        assertEquals(expectedResult, StringUtils.findDistanceTo(str, c, fromIndex, wraparound));
     }
 }

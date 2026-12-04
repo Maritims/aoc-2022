@@ -2,6 +2,7 @@ package io.github.maritims.advent_of_code.common;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.regex.Pattern;
 
 public abstract class PuzzleSolver<T1, T2> {
@@ -17,6 +18,27 @@ public abstract class PuzzleSolver<T1, T2> {
         }
 
         this.day = Integer.parseInt(matcher.group(1));
+    }
+
+    public PuzzleSolver(Collection<String> input) {
+        this();
+
+        if (input == null || input.isEmpty()) {
+            throw new IllegalArgumentException("input cannot be null or empty");
+        }
+
+        this.input = new ArrayList<>(input);
+    }
+
+    public PuzzleSolver(String input) {
+        this();
+
+        if (input == null || input.isBlank()) {
+            throw new IllegalArgumentException("input cannot be null or blank");
+        }
+
+        this.input = new ArrayList<>();
+        this.input.add(input);
     }
 
     public ArrayList<String> loadInput() {
